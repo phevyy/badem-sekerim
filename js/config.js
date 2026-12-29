@@ -5,7 +5,7 @@
    ========================================================= */
 window.SITE = {
   hitap: "Badem Şekerim",
-  gonderen: "Hasan",
+  gonderen: "Talha",
 
   /* Kilit ekranı: rakamlar karşılaştırılır (noktalar/boşluklar önemsiz) */
   sifreler: ["21082026", "210826"],
@@ -18,18 +18,12 @@ window.SITE = {
 
   /* ---------- İlişki zaman çizelgesi (TASLAK) ---------- */
   zamanCizelgesi: [
-    { tarih: "21 Ağustos 2026", baslik: "Her şeyin başladığı gün",
-      metin: "İlk buluşmamız ve 'biz' olduğumuz gün. O akşam eve dönerken bir şeylerin değiştiğini biliyordum.", ikon: "💞" },
-    { tarih: "21 Eylül 2026", baslik: "İlk ayımız",
-      metin: "Bir ay olmuş, hissi ise yıllardır tanışıyormuşuz gibi. (TASLAK: o ay yaptığımız bir şeyi yaz)", ikon: "🌙" },
-    { tarih: "21 Ekim 2026", baslik: "İkinci ay",
-      metin: "Kahkahalarımız, iç şakalarımız, bitmeyen sohbetlerimiz... (TASLAK)", ikon: "☕" },
-    { tarih: "21 Kasım 2026", baslik: "Üçüncü ay",
-      metin: "Seninle her gün biraz daha 'evde' hissediyorum. (TASLAK)", ikon: "🍂" },
-    { tarih: "21 Aralık 2026", baslik: "Dördüncü ay",
-      metin: "Yılın en uzun gecesinde bile aklım hep sendeydi. (TASLAK)", ikon: "❄️" },
-    { tarih: "31 Aralık 2026", baslik: "İlk yılbaşımız",
-      metin: "Birlikte girdiğimiz ilk yeni yıl. Daha nicelerine... ✨", ikon: "🥂" }
+    {"tarih": "21 Ağustos 2026", "baslik": "Her şeyin başladığı gün", "metin": "İlk buluşmamız ve 'biz' olduğumuz gün. O akşam eve dönerken bir şeylerin değiştiğini biliyordum.", "ikon": "💞"},
+    {"tarih": "21 Eylül 2026", "baslik": "İlk ayımız", "metin": "Bir ay olmuş, hissi ise yıllardır tanışıyormuşuz gibi.", "ikon": "🌙"},
+    {"tarih": "21 Ekim 2026", "baslik": "İkinci ay", "metin": "Kahkahalarımız, iç şakalarımız, bitmeyen sohbetlerimiz...", "ikon": "☕"},
+    {"tarih": "21 Kasım 2026", "baslik": "Üçüncü ay", "metin": "Seninle her gün biraz daha 'evde' hissediyorum.", "ikon": "🍂"},
+    {"tarih": "21 Aralık 2026", "baslik": "Dördüncü ay", "metin": "Yılın en uzun gecesinde bile aklım hep sendeydi.", "ikon": "❄️"},
+    {"tarih": "31 Aralık 2026", "baslik": "İlk yılbaşımız", "metin": "Birlikte girdiğimiz ilk yeni yıl. Seni çok ama çok seviyoruuumm. Daha nicelerineeee... ✨", "ikon": "🥂"}
   ],
 
   /* ---------- Fotoğraf galerisi ----------
@@ -37,33 +31,29 @@ window.SITE = {
      "adet" kaç fotoğraf olduğunu söyler. */
   galeri: {
     klasor: "assets/photos/",
-    adet: 60,
+    adet: 66,
     uzanti: ".jpg",
     ilkGosterilen: 18,
-    aciklamalar: {
-      1: "İlk fotoğrafımız 💗"
-      // 2: "Açıklama", ...
-    }
+    aciklamalar: {}
   },
 
   /* ---------- Video klipler (assets/videos/) ---------- */
   videolar: [
-    { src: "assets/videos/1.mp4", baslik: "Klip 1 (TASLAK)" },
-    { src: "assets/videos/2.mp4", baslik: "Klip 2 (TASLAK)" },
-    { src: "assets/videos/3.mp4", baslik: "Klip 3 (TASLAK)" },
-    { src: "assets/videos/4.mp4", baslik: "Klip 4 (TASLAK)" }
+    {"src": "assets/videos/1.mp4", "baslik": "İlk peşinden koşuşum değil😍"},
+    {"src": "assets/videos/2.mp4", "baslik": "Aşk kadınııımm"},
+    {"src": "assets/videos/3.mp4", "baslik": "Kültür Bakanlığı aşkım şubesi"},
+    {"src": "assets/videos/4.mp4", "baslik": "Piyasaya yön veren çift olmamız"}
   ],
 
   /* ---------- Anı haritası (TASLAK: gerçek konumları gir) ----------
      Konum = [enlem, boylam]. Google Maps'te yere sağ tıkla → koordinatları kopyala. */
   harita: {
-    merkez: [41.0370, 28.9850],
-    zoom: 12,
+    merkez: [37.84, 32.22],
+    zoom: 10,
     anilar: [
-      { ad: "İlk buluşma yeri", tarih: "21.08.2026", konum: [41.0370, 28.9850], not: "Her şeyin başladığı yer 💞" },
-      { ad: "En sevdiğimiz kafe", tarih: "TASLAK", konum: [41.0430, 29.0070], not: "Saatlerce sohbet ettiğimiz yer ☕" },
-      { ad: "Gün batımını izlediğimiz yer", tarih: "TASLAK", konum: [41.0250, 28.9740], not: "Gökyüzü pembeydi, sen daha güzeldin 🌅" },
-      { ad: "İlk yılbaşımız", tarih: "31.12.2026", konum: [41.0600, 28.9870], not: "2027'ye birlikte merhaba 🥂" }
+      {"ad": "Ömrüm diyeceğim kadını ilk görüşüm", "tarih": "21.08.2026", "konum": [37.862342, 32.424924], "not": "Her şeyin başladığı yer 💞"},
+      {"ad": "Gün batımını izlediğimiz yer", "tarih": "23.08.2026", "konum": [37.67782, 31.718925], "not": "Gökyüzü pembeydi, sen daha güzeldin 🌅"},
+      {"ad": "İlk yılbaşımız", "tarih": "31.12.2026", "konum": [37.969037, 32.509902], "not": "2027'ye birlikte merhaba 🥂"}
     ]
   },
 
@@ -95,33 +85,18 @@ window.SITE = {
   /* ---------- Mini quiz (TASLAK) ----------
      dogru: doğru şıkkın sırası (0'dan başlar). -1 = hepsi doğru :) */
   quiz: [
-    { soru: "İlk buluşmamız hangi tarihteydi?",
-      secenekler: ["14 Şubat", "21 Ağustos", "1 Ocak", "21 Eylül"], dogru: 1,
-      evet: "Tabii ki biliyordun 💞", hayir: "Hmm... bunu unutmak yok! 21 Ağustos 😤" },
-    { soru: "Sana en çok nasıl seslenirim?",
-      secenekler: ["Badem Şekerim", "Hanımefendi", "Arkadaşım", "Komşu"], dogru: 0,
-      evet: "Badem Şekerim 🍬", hayir: "Ciddi misin? Badem Şekerim tabii ki!" },
-    { soru: "Seni ne kadar seviyorum?",
-      secenekler: ["Çok", "Çok çok", "Sonsuz", "Ölçülemez"], dogru: -1,
-      evet: "Hepsi doğru, hepsinden fazla 💗", hayir: "" },
-    { soru: "Bu yılbaşı en çok ne istiyorum?",
-      secenekler: ["Yeni telefon", "Seninle olmak", "Tatil", "Uyumak"], dogru: 1,
-      evet: "Seninle olmak, başka hiçbir şey değil ✨", hayir: "Yanlış! Seninle olmak 🥺" },
-    { soru: "2027 dileğim ne?",
-      secenekler: ["Zengin olmak", "Ömrüümm", "Kilo vermek", "Dünya turu"], dogru: 1,
-      evet: "Ömrüümm 💍", hayir: "Dileğim sensin: Ömrüümm 💗" }
+    {"soru": "İlk buluşmamız hangi tarihteydi?", "secenekler": ["14 Şubat", "21 Ağustos", "1 Ocak", "21 Eylül"], "dogru": 1, "evet": "Tabii ki biliyordun 💞", "hayir": "Hmm... bunu unutmak yok! 21 Ağustos 😤"},
+    {"soru": "Sana en çok nasıl seslenirim?", "secenekler": ["Hanımım", "Hanımefendi", "Arkadaşım", "Komşu"], "dogru": 0, "evet": "Hanımııııımmmm", "hayir": "Ciddi misin? Badem Şekerim tabii ki!"},
+    {"soru": "Seni ne kadar seviyorum?", "secenekler": ["Çok", "Çok çok", "Sonsuz", "Ölçülemez"], "dogru": -1, "evet": "Hepsi doğru, hepsinden fazla 💗", "hayir": ""},
+    {"soru": "Bu yılbaşı en çok ne istiyorum?", "secenekler": ["Yeni telefon", "Seninle olmak", "Tatil", "Uyumak"], "dogru": 1, "evet": "Seninle olmak, başka hiçbir şey değil ✨", "hayir": "Yanlış! Seninle olmak 🥺"},
+    {"soru": "2027 dileğim ne?", "secenekler": ["Zengin olmak", "Seninle bir ömüürrr🥹", "Kilo vermek", "Dünya turu"], "dogru": 1, "evet": "Seninle bir ömüüürr🥹", "hayir": "Dileğim sensin: Ömrüümm 💗"}
   ],
 
   /* ---------- Uzun mektup (TASLAK) ---------- */
-  mektup: {
-    baslik: "Sevgili Badem Şekerim,",
-    paragraflar: [
-      "21 Ağustos 2026... Takvimde sıradan bir gün gibi duruyordu ama benim için her şeyin değiştiği gün oldu. O akşam karşımda oturup gülümsediğinde, hayatıma çok özel birinin girdiğini hissetmiştim. Yanılmamışım.",
+  mektup: {"baslik": "Sevgili Badem Şekerim,", 
+    "paragraflar": ["21 Ağustos 2026... Takvimde sıradan bir gün gibi duruyordu ama benim için her şeyin değiştiği gün oldu. O akşam karşımda oturup gülümsediğinde, hayatıma çok özel birinin girdiğini hissetmiştim. Yanılmamışım.",
       "Seninle geçen her gün, birbirinden güzel küçük anılarla doldu. Bazen bir kahve, bazen saatlerce süren bir sohbet, bazen hiçbir şey yapmadan sadece yan yana olmak... Hepsi benim için çok kıymetli.",
       "Sen eğlencenin, neşenin, kalabalık sofraların ve güzel kutlamaların insanısın. Yılbaşını bu kadar sevmen bu yüzden belki de: insanları bir araya getiren, ışıl ışıl, umut dolu bir gece. Sen de benim hayatıma tam olarak böyle girdin.",
       "Bu site, sana olan sevgimin küçük bir köşesi. Fotoğraflarımız, anılarımız, seni sevmemin nedenleri... Hepsi burada, istediğin zaman dönüp bakabilmen için. Çünkü bu hikaye daha yeni başlıyor.",
-      "Yeni yılda sana dileğim; hep gülmen, hep mutlu olman ve her yeni yıla birlikte girmemiz. Seni çok seviyorum, ömrüm."
-    ],
-    imza: "Seni hep sevecek olan, Hasan"
-  }
+      "Yeni yılda sana dileğim; hep gülmen, hep mutlu olman ve her yeni yıla birlikte girmemiz. Seni çok seviyorum, ömrümmmm."], "imza": "Seni hep sevecek olan, Yakışıklııınn"}
 };

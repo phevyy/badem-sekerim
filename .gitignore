@@ -1,3 +1,9 @@
 # müşteri formu: telefon numarası içeriyor, yayınlanmayacak
 hasan.pdf
 README.md
+
+# Drive icin hazirlanan klasor: yayinlanmayacak
+drive/
+
+# musteriden gelen paket
+*.zip
