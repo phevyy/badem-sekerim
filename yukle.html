@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Site içeriğini doldur</title>
+<style>
+  :root { --rose: #b4536b; --pink: #f8e6e9; --ink: #4a2c35; --line: #e8c4cc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--pink); color: var(--ink); }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 14px 120px; }
+  h1 { font-size: 1.5rem; color: var(--rose); }
+  section { background: #fff; border-radius: 16px; padding: 16px; margin: 14px 0; box-shadow: 0 2px 10px #b4536b1f; }
+  h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--rose); }
+  .help { margin: 0 0 12px; font-size: .9rem; opacity: .8; }
+  label { display: block; font-size: .85rem; margin: 8px 0 2px; font-weight: 600; }
+  input, textarea, select { width: 100%; font: inherit; color: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fffafb; }
+  textarea { min-height: 70px; resize: vertical; }
+  button, .pick { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 10px 18px; background: var(--rose); color: #fff; cursor: pointer; display: inline-block; margin: 0; }
+  button.ghost { background: var(--pink); color: var(--rose); padding: 6px 12px; font-size: .85rem; }
+  input[type=file] { display: none; }
+  .item { border-top: 1px dashed var(--line); padding: 10px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
+  .grid figure { margin: 0; }
+  .grid img, .noimg { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--pink); }
+  .noimg { display: flex; align-items: center; justify-content: center; font-size: .75rem; word-break: break-all; padding: 6px; }
+  .grid input { font-size: .8rem; padding: 6px; margin: 4px 0; }
+  video { width: 100%; max-height: 260px; border-radius: 10px; margin: 6px 0; background: #000; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 10px 14px; text-align: center; }
+  #status { font-size: .85rem; margin-top: 4px; min-height: 1.3em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sitenin içeriğini doldur 💗</h1>
+  <section>
+    <p><b>1.</b> Fotoğraf ve videoları seç, yazıları kendi cümlelerinle değiştir. Hazır yazılar taslak.</p>
+    <p><b>2.</b> Yazdıkların bu telefonda saklanır. Yarım bırakıp aynı telefonda, aynı tarayıcıda devam edebilirsin.</p>
+    <p><b>3.</b> Bitince alttaki <b>"Dosyayı hazırla"</b> butonuna bas. İnen <b>zip dosyasını</b> WhatsApp'tan <b>Belge</b> olarak gönder.</p>
+    <p class="help">Bu sayfa hiçbir şeyi internete yüklemez. Sayfayı Safari ya da Chrome'da aç; WhatsApp'ın içinde açılırsa dosya inmeyebilir.</p>
+  </section>
+  <div id="app">Yükleniyor...</div>
+</main>
+<div class="bar">
+  <button id="make">Dosyayı hazırla</button>
+  <span id="out"></span>
+  <div id="status"></div>
+</div>
+
+<script src="js/config.js"></script>
+<script>
+(async function () {
+  const S = window.SITE, app = document.getElementById("app"), status = document.getElementById("status");
+  const say = t => status.textContent = t;
+
+  /* ---------- kayıt (IndexedDB) ---------- */
+  let db = null;
+  try {
+    db = await new Promise((ok, no) => {
+      const r = indexedDB.open("badem-yukle", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+    });
+  } catch (e) { say("Bu tarayıcı kayıt tutamıyor: sayfayı kapatmadan bitir."); }
+  const load = k => !db ? Promise.resolve() : new Promise(ok => {
+    const r = db.transaction("kv").objectStore("kv").get(k);
+    r.onsuccess = () => ok(r.result); r.onerror = () => ok();
+  });
+  function store(k, v) {
+    if (!db) return;
+    const t = db.transaction("kv", "readwrite");
+    t.objectStore("kv").put(v, k);
+    t.onabort = t.onerror = () => say("Kaydedilemedi (telefonda yer az olabilir). Sayfayı kapatmadan dosyayı hazırla.");
+  }
+
+  const copy = o => JSON.parse(JSON.stringify(o));
+  const data = await load("data") || {
+    hitap: S.hitap, gonderen: S.gonderen,
+    sifre: "21.08.2026", sifreSoru: S.sifreSoru, sifreIpucu: S.sifreIpucu,
+    zamanCizelgesi: copy(S.zamanCizelgesi),
+    videoBasliklari: ["", "", "", ""],
+    anilar: S.harita.anilar.map(a => ({ ad: a.ad, tarih: a.tarih === "TASLAK" ? "" : a.tarih, yer: "", not: a.not })),
+    nedenler: copy(S.nedenler),
+    quiz: copy(S.quiz),
+    mektup: { baslik: S.mektup.baslik, metin: S.mektup.paragraflar.join("\n\n"), imza: S.mektup.imza },
+    ekNot: ""
+  };
+  let photos = await load("photos") || [];
+  const videos = await load("videos") || [null, null, null, null];
+  const save = () => store("data", data);
+
+  /* ---------- yardımcılar ---------- */
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  function field(obj, key, label, long) {
+    const i = el(long ? "textarea" : "input", { value: obj[key] ?? "" });
+    i.addEventListener("input", () => { obj[key] = i.value; save(); });
+    return label ? el("div", {}, el("label", {}, label, i)) : i;
+  }
+  const section = (title, help, ...kids) => el("section", {}, el("h2", { textContent: title }), el("p", { className: "help", textContent: help }), ...kids);
+  const button = (text, fn, cls = "ghost") => el("button", { type: "button", className: cls, textContent: text, onclick: fn });
+  function filePick(text, accept, multiple, fn) {
+    const i = el("input", { type: "file", accept, multiple });
+    i.addEventListener("change", async () => { const f = [...i.files]; i.value = ""; if (f.length) await fn(f); });
+    return el("label", { className: "pick" }, text, i);
+  }
+  /* liste bölümü: ekle / sil */
+  function list(arr, row, blank) {
+    const box = el("div");
+    const draw = () => {
+      box.replaceChildren(...arr.map((it, i) => el("div", { className: "item" }, ...row(it, i),
+        button("Sil", () => { if (confirm("Bu madde silinsin mi?")) { arr.splice(i, 1); save(); draw(); } }))),
+        button("+ Ekle", () => { arr.push(blank()); save(); draw(); }));
+    };
+    draw();
+    return box;
+  }
+
+  /* ---------- fotoğraflar ---------- */
+  async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = el("canvas", { width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k) });
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", .85));
+      return blob ? { blob, ext: "jpg" } : { blob: file, ext: extOf(file.name, "jpg") };
+    } catch (e) {
+      return { blob: file, ext: extOf(file.name, "jpg") };   // tarayıcı açamadı: aslını koy
+    } finally { URL.revokeObjectURL(url); }
+  }
+  const extOf = (name, def) => (/\.([a-z0-9]+)$/i.exec(name) || [, def])[1].toLowerCase();
+  const grid = el("div", { className: "grid" }), count = el("p");
+  let urls = [];
+  function drawPhotos() {
+    urls.forEach(URL.revokeObjectURL); urls = [];
+    count.textContent = `${photos.length} / ${S.galeri.adet} fotoğraf`;
+    grid.replaceChildren(...photos.map((p, i) => {
+      const url = URL.createObjectURL(p.blob); urls.push(url);
+      const img = el("img", { src: url, loading: "lazy" });
+      img.onerror = () => img.replaceWith(el("div", { className: "noimg", textContent: p.name }));
+      const cap = el("input", { value: p.cap, placeholder: "Açıklama (istersen)" });
+      cap.addEventListener("input", () => p.cap = cap.value);
+      cap.addEventListener("change", () => store("photos", photos));
+      const move = to => { photos.splice(to, 0, ...photos.splice(i, 1)); store("photos", photos); drawPhotos(); };
+      return el("figure", {}, img, el("small", { textContent: `${i + 1}. sırada` }), cap,
+        button("↑ Başa al", () => move(0)), " ",
+        button("Sil", () => { photos.splice(i, 1); store("photos", photos); drawPhotos(); }));
+    }));
+  }
+  const addPhotos = filePick("📷 Fotoğraf seç", "image/*", true, async files => {
+    for (let i = 0; i < files.length; i++) {
+      say(`Fotoğraf hazırlanıyor ${i + 1} / ${files.length}...`);
+      photos.push({ ...await shrink(files[i]), name: files[i].name, cap: "" });
+    }
+    store("photos", photos); drawPhotos(); say("Fotoğraflar eklendi.");
+  });
+
+  /* ---------- videolar ---------- */
+  function videoSlot(i) {
+    const box = el("div", { className: "item" });
+    let url;
+    const draw = () => {
+      if (url) URL.revokeObjectURL(url);
+      const v = videos[i];
+      url = v && URL.createObjectURL(v.blob);
+      box.replaceChildren(el("b", { textContent: `Klip ${i + 1}` }),
+        ...(v ? [el("video", { src: url, controls: true, playsInline: true, preload: "metadata" })] : [el("br")]),
+        filePick(v ? "Değiştir" : "🎬 Video seç", "video/*", false, ([f]) => {
+          videos[i] = { blob: f, ext: extOf(f.name, "mp4"), name: f.name }; store("videos", videos); draw();
+        }),
+        field(data.videoBasliklari, i, "Videonun başlığı"));
+    };
+    draw();
+    return box;
+  }
+
+  /* ---------- sayfa ---------- */
+  function quizRow(q) {
+    const sel = el("select", {}, ...["1. şık", "2. şık", "3. şık", "4. şık", "Hepsi doğru"].map((t, i) => el("option", { value: i === 4 ? -1 : i, textContent: t })));
+    sel.value = q.dogru;
+    sel.addEventListener("change", () => { q.dogru = +sel.value; save(); });
+    return [field(q, "soru", "Soru"), ...q.secenekler.map((_, i) => field(q.secenekler, i, `${i + 1}. şık`)),
+      el("label", {}, "Doğru cevap", sel), field(q, "evet", "Doğru bilince yazan"), field(q, "hayir", "Yanlış bilince yazan")];
+  }
+
+  app.replaceChildren(
+    section("İsimler ve şifre", "Sitenin açılışında ve sonunda görünür.",
+      field(data, "hitap", "Ona nasıl sesleniyorsun?"), field(data, "gonderen", "Senin imza adın"),
+      field(data, "sifre", "Sitenin şifresi (bir tarih)"), field(data, "sifreSoru", "Şifre sorusu"), field(data, "sifreIpucu", "İpucu")),
+    section("Fotoğraflar", "Toplu seçebilirsin. Sitede buradaki sırayla görünür.", addPhotos, count, grid),
+    section("Videolar", "4 kısa klip.", ...[0, 1, 2, 3].map(videoSlot)),
+    section("Zaman çizelgesi", "İlişkinizin önemli günleri.",
+      list(data.zamanCizelgesi, t => [field(t, "tarih", "Tarih"), field(t, "baslik", "Başlık"), field(t, "metin", "Ne oldu?", true)],
+        () => ({ tarih: "", baslik: "", metin: "", ikon: "💗" }))),
+    section("Anı haritası", "Google Maps'te yeri aç, Paylaş'a bas, bağlantıyı kopyala ve buraya yapıştır.",
+      list(data.anilar, a => [field(a, "ad", "Yerin adı"), field(a, "tarih", "Tarih"), field(a, "yer", "Google Maps bağlantısı"), field(a, "not", "Not")],
+        () => ({ ad: "", tarih: "", yer: "", not: "" }))),
+    section("Seni sevmemin nedenleri", "Her kutuya bir neden.",
+      list(data.nedenler, (_, i) => [el("label", {}, `${i + 1}. neden`, field(data.nedenler, i))], () => "")),
+    section("Mini quiz", "Sorular, şıklar ve cevaplar.",
+      list(data.quiz, quizRow, () => ({ soru: "", secenekler: ["", "", "", ""], dogru: 0, evet: "", hayir: "" }))),
+    section("Mektup", "Paragraflar arasında bir satır boşluk bırak.",
+      field(data.mektup, "baslik", "Hitap"), field(data.mektup, "metin", "Mektup", true), field(data.mektup, "imza", "İmza")),
+    section("Eklemek istediğin bir şey var mı?", "Değişmesini istediğin her şeyi yazabilirsin.", field(data, "ekNot", "", true))
+  );
+  app.querySelectorAll("textarea").forEach(t => { if (t.value.length > 200) t.style.minHeight = "260px"; });
+  drawPhotos();
+
+  /* ---------- zip (sıkıştırmasız) ---------- */
+  const TABLE = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  async function crc32(blob) {
+    let c = 0xFFFFFFFF;
+    for (let at = 0; at < blob.size; at += 4194304) {
+      const b = new Uint8Array(await blob.slice(at, at + 4194304).arrayBuffer());
+      for (let i = 0; i < b.length; i++) c = TABLE[(c ^ b[i]) & 255] ^ (c >>> 8);
+    }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  const bytes = (...fields) => {          // [değer, bayt sayısı]
+    const out = [];
+    for (const [v, n] of fields) for (let i = 0; i < n; i++) out.push((v >>> (8 * i)) & 255);
+    return new Uint8Array(out);
+  };
+  async function zip(files) {
+    const parts = [], dir = []; let offset = 0;
+    for (let i = 0; i < files.length; i++) {
+      say(`Dosya hazırlanıyor ${i + 1} / ${files.length}...`);
+      const { path, blob } = files[i], name = new TextEncoder().encode(path);
+      const common = [[20, 2], [0x0800, 2], [0, 2], [0, 2], [0x21, 2], [await crc32(blob), 4], [blob.size, 4], [blob.size, 4], [name.length, 2], [0, 2]];
+      const local = bytes([0x04034b50, 4], ...common);
+      parts.push(local, name, blob);
+      dir.push(bytes([0x02014b50, 4], [20, 2], ...common, [0, 2], [0, 2], [0, 2], [0, 4], [offset, 4]), name);
+      offset += local.length + name.length + blob.size;
+    }
+    const dirSize = dir.reduce((s, p) => s + p.length, 0);
+    const end = bytes([0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [dirSize, 4], [offset, 4], [0, 2]);
+    return new Blob([...parts, ...dir, end], { type: "application/zip" });
+  }
+
+  const make = document.getElementById("make"), out = document.getElementById("out");
+  let zipUrl;
+  make.addEventListener("click", async () => {
+    make.disabled = true; out.replaceChildren();
+    try {
+      const files = [];
+      const icerik = { ...data, fotograflar: photos.map((p, i) => ({ dosya: `${i + 1}.${p.ext}`, aciklama: p.cap })),
+        videolar: videos.map((v, i) => v && { dosya: `${i + 1}.${v.ext}`, baslik: data.videoBasliklari[i] }) };
+      files.push({ path: "icerik.json", blob: new Blob([JSON.stringify(icerik, null, 2)]) });
+      photos.forEach((p, i) => files.push({ path: `assets/photos/${i + 1}.${p.ext}`, blob: p.blob }));
+      videos.forEach((v, i) => v && files.push({ path: `assets/videos/${i + 1}.${v.ext}`, blob: v.blob }));
+      const blob = await zip(files);
+      if (zipUrl) URL.revokeObjectURL(zipUrl);
+      zipUrl = URL.createObjectURL(blob);
+      out.append(" ", el("a", { href: zipUrl, download: "badem-sekerim.zip", className: "pick", textContent: "⬇️ Zip'i indir" }));
+      say(`Hazır: ${photos.length} fotoğraf, ${videos.filter(Boolean).length} video, ${(blob.size / 1048576).toFixed(1)} MB. İndirip WhatsApp'tan Belge olarak gönder.`);
+    } catch (e) {
+      console.error(e);
+      say("Dosya hazırlanamadı: " + e.message);
+    }
+    make.disabled = false;
+  });
+})();
+</script>
+</body>
+</html>
