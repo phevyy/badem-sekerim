@@ -95,12 +95,32 @@
   let shown = 0;
   const masonry = $("masonry"), moreBtn = $("moreBtn");
   const ratios = [1.25, .8, 1, 1.4, .75, 1.1];
+  /* Sütunlar sabit: yeni fotoğraf en kısa sütuna eklenir, eskiler yer değiştirmez */
+  let cols = [], heights = [];
+  const colCount = () => innerWidth >= 1050 ? 4 : innerWidth >= 700 ? 3 : 2;
+  function place(el, ratio) {
+    const c = heights.indexOf(Math.min(...heights));
+    cols[c].appendChild(el); heights[c] += ratio;
+  }
+  function buildCols() {
+    const items = [...masonry.querySelectorAll(".ph")].sort((a, b) => a.dataset.i - b.dataset.i);
+    cols = Array.from({ length: colCount() }, () => Object.assign(document.createElement("div"), { className: "col" }));
+    heights = cols.map(() => 0);
+    masonry.replaceChildren(...cols);
+    items.forEach(el => place(el, +el.dataset.ratio));
+  }
+  buildCols();
+  addEventListener("resize", () => { if (cols.length !== colCount()) buildCols(); });
   function addPhotos(k) {
     const end = Math.min(photos.length, shown + k);
     for (; shown < end; shown++) {
       const p = photos[shown], idx = shown, el = document.createElement("div");
       el.className = "ph";
+      const known = G.oranlar && G.oranlar[idx], ratio = known || 1;
+      el.dataset.i = idx; el.dataset.ratio = ratio;
       const img = new Image();
+      if (known) { img.width = 1000; img.height = Math.round(1000 * ratio); }
+      img.onload = () => img.classList.add("loaded");
       img.loading = "lazy"; img.alt = p.cap || `Fotoğraf ${p.n}`; img.src = p.src;
       img.onerror = () => {
         p.ok = false;
@@ -109,7 +129,7 @@
       el.appendChild(img);
       if (p.cap) el.insertAdjacentHTML("beforeend", `<div class="ph-cap">${esc(p.cap)}</div>`);
       el.addEventListener("click", () => openLB(idx));
-      masonry.appendChild(el); observe(el);
+      place(el, ratio); observe(el);
     }
     moreBtn.classList.toggle("hidden", shown >= photos.length);
   }
